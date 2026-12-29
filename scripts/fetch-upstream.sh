@@ -19,7 +19,7 @@ fi
 if ! git -C "$SRC" cat-file -e "$UPSTREAM_COMMIT^{commit}" 2>/dev/null; then
   git -C "$SRC" fetch --depth 1 origin "$UPSTREAM_COMMIT"
 fi
-if [ "$(git -C "$SRC" rev-parse HEAD 2>/dev/null || true)" != "$UPSTREAM_COMMIT" ]; then
+if [ ! -d "$SRC/engine" ] || [ "$(git -C "$SRC" rev-parse HEAD 2>/dev/null || true)" != "$UPSTREAM_COMMIT" ]; then
   git -C "$SRC" checkout --detach "$UPSTREAM_COMMIT"
 fi
 
