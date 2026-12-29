@@ -58,7 +58,7 @@ class MainActivity : Activity() {
     }
 
     private lateinit var web: WebView
-    private lateinit var overlay: LinearLayout
+    private lateinit var overlayView: LinearLayout
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
     private lateinit var retry: Button
@@ -82,7 +82,7 @@ class MainActivity : Activity() {
         web = WebView(this).apply { setBackgroundColor(Color.WHITE) }
         rootLayout.addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        overlay = LinearLayout(this).apply {
+        overlayView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.WHITE)
@@ -100,15 +100,15 @@ class MainActivity : Activity() {
             text = getString(R.string.retry)
             visibility = View.GONE
             setOnClickListener {
-                overlay.visibility = View.VISIBLE
+                overlayView.visibility = View.VISIBLE
                 showPreparing()
                 startEngine()
             }
         }
-        overlay.addView(progress)
-        overlay.addView(status)
-        overlay.addView(retry, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(16) })
-        rootLayout.addView(overlay, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        overlayView.addView(progress)
+        overlayView.addView(status)
+        overlayView.addView(retry, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(16) })
+        rootLayout.addView(overlayView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         setContentView(rootLayout)
     }
 
@@ -119,7 +119,7 @@ class MainActivity : Activity() {
     }
 
     private fun showError(message: String) {
-        overlay.visibility = View.VISIBLE
+        overlayView.visibility = View.VISIBLE
         progress.visibility = View.GONE
         retry.visibility = View.VISIBLE
         status.setTextIsSelectable(true)
@@ -154,7 +154,7 @@ class MainActivity : Activity() {
     private fun freePort(): Int = ServerSocket(0).use { it.localPort }
 
     /** Waits for the editor's local server. Returns null when it answers, else a description of what went wrong. */
-    private fun waitForServer(py: com.chaquo.python.PyObject, port: Int, timeoutMs: Long): String? {
+    private fun waitForServer(py: Python, port: Int, timeoutMs: Long): String? {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             val err = try {
@@ -287,7 +287,7 @@ class MainActivity : Activity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                overlay.visibility = View.GONE
+                overlayView.visibility = View.GONE
                 applyLanguageFallback()
             }
         }
@@ -297,7 +297,7 @@ class MainActivity : Activity() {
         if (enginePort == 0) return
         configureWebView()
         installLanguageScript(enginePort)
-        overlay.visibility = View.VISIBLE
+        overlayView.visibility = View.VISIBLE
         showPreparing()
         status.text = getString(R.string.loading)
         web.loadUrl("http://127.0.0.1:$enginePort/")
