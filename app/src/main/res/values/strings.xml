@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Save Garage</string>
+    <string name="preparing">正在准备编辑器…</string>
+    <string name="preparing_first">首次启动：正在解压编辑器文件…</string>
+    <string name="loading">正在启动编辑器…</string>
+    <string name="saved_to">已保存到 下载/SaveGarage/%1$s</string>
+    <string name="save_failed">保存失败：%1$s</string>
+    <string name="load_failed">页面加载失败</string>
+    <string name="server_timeout">编辑器启动超时</string>
+    <string name="startup_failed">启动失败：%1$s</string>
+    <string name="error_detail">错误详情：\n%1$s</string>
+    <string name="retry">重试</string>
+</resources>

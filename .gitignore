@@ -1,0 +1,18 @@
+# Gradle / Android
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+
+# Fetched upstream sources and generated assets (scripts/fetch-upstream.sh)
+.upstream/
+app/src/main/assets/savegarage.zip
+app/src/main/assets/savegarage.zip.tmp
+app/src/main/assets/upstream-commit.txt
+
+# Python
+__pycache__/
+*.pyc
