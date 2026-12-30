@@ -48,6 +48,42 @@ class MainActivity : Activity() {
         @Volatile private var engineError: String? = null
         @Volatile private var engineStarting = false
 
+        /**
+         * Upstream's web-edit upload screen (viewWebEdit) has no [data-found] box, so the result of a chosen file
+         * (busy, an error, or a list of saves to pick) has nowhere to render; the page only redraws existing ones.
+         * Adds one in front of the upload panel's message area whenever the DOM has none.
+         */
+        private val FOUND_HOST_JS = """
+            (function(){
+              if (window.__sgFoundHost) return;
+              window.__sgFoundHost = 1;
+              var pending = false;
+              function ensure(){
+                try{
+                  if (document.querySelector('[data-found]')) return;
+                  var msgs = document.querySelectorAll('[data-pick-msg]');
+                  for (var i = 0; i < msgs.length; i++) {
+                    var m = msgs[i], p = m.closest ? m.closest('section.panel') : null;
+                    if (!p || !p.querySelector('input[type=file][data-local-open]')) continue;
+                    var b = document.createElement('div');
+                    b.className = 'fp-found';
+                    b.setAttribute('data-found', '');
+                    m.parentNode.insertBefore(b, m);
+                    return;
+                  }
+                }catch(e){}
+              }
+              function schedule(){
+                if (pending) return;
+                pending = true;
+                if (window.requestAnimationFrame) window.requestAnimationFrame(function(){ pending = false; ensure(); });
+                else setTimeout(function(){ pending = false; ensure(); }, 0);
+              }
+              try{ new MutationObserver(schedule).observe(document, {childList: true, subtree: true}); }catch(e){}
+              ensure();
+            })();
+        """.trimIndent()
+
         @Synchronized
         private fun claimStart(): Boolean {
             if (enginePort != 0 || engineStarting) return false
@@ -255,6 +291,7 @@ class MainActivity : Activity() {
                 filePathCallback = callback
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     type = "*/*"
                     putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params?.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
                 }
@@ -289,6 +326,7 @@ class MainActivity : Activity() {
                 super.onPageFinished(view, url)
                 overlayView.visibility = View.GONE
                 applyLanguageFallback()
+                web.evaluateJavascript(FOUND_HOST_JS, null)
             }
         }
     }

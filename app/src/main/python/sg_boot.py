@@ -25,6 +25,13 @@ def start(root, data, port):
         import app
         app.PORT = int(port)          # the app module may already be imported on an activity restart
         app.UPDATER.auto = False      # no self-updates on Android
+        # The upstream web-edit gate refuses every /api/platform/ call, which is where the page's own upload flow
+        # (inspect a chosen save, open one of its saves) goes; only those offline endpoints are added back. Export,
+        # download, key installation/fetch and every other /api/platform or /api/xbox path stay refused.
+        app.WEBEDIT_BLOCK = tuple(p for p in app.WEBEDIT_BLOCK if p != '/api/platform/')
+        app.WEBEDIT_ALLOW = app.WEBEDIT_ALLOW | frozenset((
+            '/api/platform/status', '/api/platform/inspect', '/api/platform/open',
+        ))
         app.main()
     except BaseException:
         _error = traceback.format_exc()
